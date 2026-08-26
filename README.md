@@ -70,5 +70,5 @@ Full analysis, charts, and business recommendations are in [`docs/Retail_Banking
 
 ## 👤 Author
 
-[Your Name] — Innomatics Research Labs
+[Sliveru charan teja ] — Innomatics Research Labs
 [LinkedIn](#) · [GitHub](#)
