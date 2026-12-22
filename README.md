@@ -1,74 +1,33 @@
-# Retail Banking Customer, Account & Loan Analytics (SQL Project)
+# Retail banking analytics
 
-A SQL-based exploratory and business analysis project on a retail banking dataset — covering customers, accounts, branches, cards, loans, and transactions. Built as part of the Innomatics Research Labs Data Science program.
+I used MySQL to connect seven tables and examine customer activity, accounts, loan balances and card usage. The dataset contains **500 customers, 700 accounts, 300 loans, 2,000 loan payments, 600 cards, 5,000 transactions and 40 branches**.
 
-## 📌 Project Overview
+[SQL analysis](sql/01_schema_and_analysis.sql) · [Findings and recommendations](sql/02_findings_and_recommendations.sql) · [Original presentation](docs/Retail_Banking_Project_Report.pptx) · [Source data](data)
 
-- Analyzes a retail banking dataset covering **500 customers, 700 accounts, 300 loans, 600 cards, 5,000 transactions, and 40 branches**.
-- Goal: explore how customers behave, how products perform, and where risks or opportunities exist.
-- Approach: SQL used to query, join, and aggregate the data into concrete business insights.
+## What the data shows
 
-## 🏦 Business Scenario
+| Question | Finding | What to check next |
+| --- | --- | --- |
+| How many customers were active? | 375 of 500. Senior customers had the lowest active rate at 65.75%, followed by Premium at 69.74%. | Compare activity with tenure and product mix. |
+| Which accounts held the largest balances? | Certificates of deposit averaged $22,056.62 and IRA accounts averaged $21,279.47. | Separate open accounts from closed accounts, which all had zero balances. |
+| Which loans had the most repayment problems? | 30 of 48 auto loans were in arrears or default, the largest share at 62.5%. | Review repayment histories and compare loans of similar ages. |
+| Were cards active? | Only 15 of 242 credit cards and 22 of 358 debit cards were active. | Distinguish cards that were never activated from ones that later became inactive. |
 
-A retail bank wants to better understand its own operations. Its data is spread across separate systems — customers, accounts, cards, loans, and transactions — with no unified view connecting them. This project answers:
+### Reconciling transaction amounts
 
-- Which customers are most valuable?
-- Which loans are underperforming?
-- Which products are actually being used?
-- Where is money flowing in or out of the bank?
+Completed credits totalled **$2,338,007.84**. Counting debit, fee, cash withdrawal and transfer entries as outflows gives **$6,449,070.35**. The difference is **−$4,111,062.51**.
 
-## 🎯 Business Objectives
+The earlier figure of −$6,300,536.68 also subtracts $2,189,474.17 in interest. The CSV provides no direction for interest or transfers. Section 4.3 reports interest separately and makes the transfer assumption explicit. Actual net cash flow remains uncertain.
 
-1. Understand the customer base (segment, income, credit score, KYC status)
-2. Understand account usage across account types and branches
-3. Analyze transaction patterns and money flow
-4. Evaluate loan performance and repayment behaviour
-5. Understand card usage and product engagement
+## Reproduce the analysis
 
-## 🗂️ Repository Structure
+1. Open [the schema and queries](sql/01_schema_and_analysis.sql) in MySQL Workbench. Run the database and table creation statements up to the `-- run after importing data` marker.
+2. Import the [seven CSVs](data) into the matching tables. Use the first row as column names. Start with `customers` and `branches`, then `accounts` and `loans`, then `cards`, `transactions` and `loan_payments`.
+3. Resume at the marker to convert blank account closing dates to SQL `NULL` and run the 28 analysis queries.
+4. Compare your output with [the findings](sql/02_findings_and_recommendations.sql). This file contains commentary. The tenure query uses the current date, so its results change over time.
 
-```
-├── sql/
-│   ├── 01_schema_and_analysis.sql        # DB schema, table creation, Sprint 3 & 4 SQL queries
-│   └── 02_findings_and_recommendations.sql  # Findings, insights & recommendations (as SQL comments)
-├── data/                                  # Source CSV files used to populate the database
-│   ├── customers.csv
-│   ├── accounts.csv
-│   ├── branches.csv
-│   ├── cards.csv
-│   ├── loans.csv
-│   └── loan_payments.csv
-├── docs/
-│   └── Retail_Banking_Project_Report.pptx # Final project presentation
-└── README.md
-```
+Built as part of the Innomatics Research Labs Data Science program.
 
-## 🗃️ Database Schema (ER Overview)
+---
 
-7 relational tables: `customers`, `accounts`, `branches`, `loans`, `loan_payments`, `cards`, `transactions`.
-
-- `customers.customer_id` → `accounts.customer_id` / `loans.customer_id`
-- `accounts.account_id` → `cards.account_id` / `transactions.account_id`
-- `loans.loan_id` → `loan_payments.loan_id`
-- `branches.branch_id` → `accounts.branch_id` / `loans.branch_id`
-
-## 🔑 Key Findings
-
-- **Loan risk:** 50–62% of loans per type are Defaulted or In Arrears; only ~26% of principal repaid to date.
-- **Card adoption:** ~94% of issued cards (Credit & Debit) are inactive — a major product-engagement gap.
-- **Retention gap:** Senior and Premium customers have the highest income but the lowest active rates.
-- **Deposit value:** CD and IRA accounts hold the highest balances & interest rates — the bank's real deposit strength.
-- **KYC gaps:** No customer segment exceeds ~40% fully "Verified" KYC status.
-- **Transaction flow:** Recorded outflows are ~3x recorded inflows on completed transactions — flagged for data validation.
-
-Full analysis, charts, and business recommendations are in [`docs/Retail_Banking_Project_Report.pptx`](docs/Retail_Banking_Project_Report.pptx).
-
-## 🛠️ Tools Used
-
-- SQL (MySQL syntax)
-- PowerPoint (project presentation)
-
-## 👤 Author
-
-[Sliveru charan teja ] — Innomatics Research Labs
-[LinkedIn](#) · [GitHub](#)
+[Charan Teja Siliveru](https://github.com/flame2498) · [Project portfolio](https://github.com/flame2498/flame2498#readme)

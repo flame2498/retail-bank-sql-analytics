@@ -149,7 +149,7 @@ CREATE TABLE cards (
     outstanding_balance  DECIMAL(12,2) default 0 check(outstanding_balance >=0),
     reward_points        INT default 0 check(reward_points >=0),
     is_active            VARCHAR(3) not null default 'Yes' check(is_active in('Yes','No')),
-    network              VARCHAR(20) check (network in ('Visa','MasterCard','Discover','American Express')),
+    network              VARCHAR(20) check (network in ('Visa','Mastercard','Discover','American Express')),
     foreign key (account_id) references accounts (account_id)
 );
 
@@ -168,10 +168,13 @@ CREATE TABLE transactions (
 );
 
 -- run after importing data
-set sql_safe_updates = 0;
+SET @previous_safe_updates = @@SESSION.sql_safe_updates;
+SET SESSION sql_safe_updates = 0;
 update accounts
 set close_date = null
 where close_date = '';
+
+SET SESSION sql_safe_updates = @previous_safe_updates;
 
 alter table accounts
 modify column close_date date;
@@ -327,3 +330,61 @@ FROM accounts
 GROUP BY status
 ORDER BY status;
 
+-- 4.3 Transactions
+-- Compare all recorded amounts, including transactions that did not complete.
+SELECT transaction_type, COUNT(*) AS transaction_count,
+       ROUND(SUM(amount), 2) AS recorded_amount,
+       ROUND(100.0 * SUM(amount) / NULLIF((SELECT SUM(amount) FROM transactions), 0), 2) AS share_of_amount_pct
+FROM transactions
+GROUP BY transaction_type
+ORDER BY recorded_amount DESC;
+
+-- Reproduce the report's flow convention for completed transactions.
+-- Transfer directions are unknown. Show interest separately because the file
+-- does not say whether it was paid to the customer or charged to the account.
+SELECT ROUND(credits, 2) AS credits,
+       ROUND(assumed_outflows, 2) AS assumed_outflows,
+       ROUND(interest, 2) AS unclassified_interest,
+       ROUND(credits - assumed_outflows, 2) AS net_excluding_interest
+FROM (
+    SELECT SUM(CASE WHEN transaction_type = 'Credit' THEN amount ELSE 0 END) AS credits,
+           SUM(CASE WHEN transaction_type IN ('Debit', 'Fee', 'ATM Withdrawal', 'Transfer')
+                    THEN amount ELSE 0 END) AS assumed_outflows,
+           SUM(CASE WHEN transaction_type = 'Interest' THEN amount ELSE 0 END) AS interest
+    FROM transactions
+    WHERE status = 'Completed'
+) AS completed;
+
+-- 4.4 Loan balances and repayment status
+SELECT loan_type, COUNT(*) AS loans_issued,
+       SUM(CASE WHEN loan_status = 'Active' THEN 1 ELSE 0 END) AS active_loans,
+       SUM(CASE WHEN loan_status IN ('Defaulted', 'In Arrears') THEN 1 ELSE 0 END) AS loans_at_risk,
+       ROUND(100.0 * SUM(CASE WHEN loan_status IN ('Defaulted', 'In Arrears') THEN 1 ELSE 0 END)
+             / COUNT(*), 2) AS at_risk_pct,
+       ROUND(SUM(principal_amount), 2) AS principal,
+       ROUND(AVG(tenure_months), 2) AS mean_tenure_months,
+       ROUND(AVG(interest_rate), 2) AS mean_interest_rate
+FROM loans
+GROUP BY loan_type
+ORDER BY at_risk_pct DESC;
+
+SELECT ROUND(SUM(principal_amount), 2) AS disbursed,
+       ROUND(SUM(outstanding_balance), 2) AS outstanding,
+       ROUND(100.0 * (SUM(principal_amount) - SUM(outstanding_balance))
+             / NULLIF(SUM(principal_amount), 0), 2) AS principal_reduction_pct
+FROM loans;
+
+-- 4.5 Card activity
+SELECT card_type, COUNT(*) AS cards_issued,
+       SUM(CASE WHEN is_active = 'Yes' THEN 1 ELSE 0 END) AS active_cards,
+       ROUND(100.0 * SUM(CASE WHEN is_active = 'Yes' THEN 1 ELSE 0 END) / COUNT(*), 2) AS active_pct,
+       ROUND(AVG(credit_limit), 2) AS mean_limit, ROUND(AVG(reward_points), 2) AS mean_points
+FROM cards
+GROUP BY card_type
+ORDER BY card_type;
+
+SELECT network, ROUND(SUM(outstanding_balance), 2) AS credit_balance
+FROM cards
+WHERE card_type = 'Credit'
+GROUP BY network
+ORDER BY credit_balance DESC;

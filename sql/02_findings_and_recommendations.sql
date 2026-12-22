@@ -38,22 +38,24 @@
 -- -> no single transaction type dominates bank activity.
 -- Inflow (Credit, completed): $2,338,007.84
 -- Outflow (Debit+Fee+ATM Withdrawal+Transfer, completed): $6,449,070.35
--- Net flow: -$6,300,536.68
+-- Difference excluding interest: -$4,111,062.51. The data does not identify transfer direction.
+-- Counting $2,189,474.17 in interest as an outflow reproduces the earlier total.
+-- That alternative gives -$6,300,536.68, but the data does not specify the sign of interest.
 -- Finding: Recorded outflows are nearly 3x recorded inflows among completed transactions.
 
 -- A.5 Loan Performance (4.4)
--- Defaulted + In Arrears loans make up roughly 50-62% of every loan type's book:
+-- Defaulted + In Arrears loans make up roughly 51.1-62.5% of every loan type's book:
 --   Auto: 30/48 (62.5%) Defaulted/In Arrears, only 5 still Active
 --   Business: 29/52 (55.8%) Defaulted/In Arrears
 --   Education: 34/64 (53.1%) Defaulted/In Arrears -- largest loan book by principal ($15.74M)
 -- Total disbursed: $72,210,276.19 | Total outstanding: $53,441,891.25
 -- Percent of principal repaid to date: 25.99%
 -- Auto loans have the longest average tenure (133.75 months) and the LOWEST average
--- interest rate (10.06%) of all loan types, yet the worst default profile -> possible
+-- interest rate (10.06%) of all loan types, yet the highest combined default and arrears rate -> possible
 -- pricing/risk mismatch.
 
 -- A.6 Card Usage (4.5)
--- Card activation is extremely low across both card types:
+-- The share of cards currently active is low across both card types:
 --   Credit cards: 15 active / 242 total (6.2% active)
 --   Debit cards: 22 active / 358 total (6.1% active)
 -- Average credit limit on credit cards: $24,294.58
@@ -68,20 +70,18 @@
 -- B.1 The bank's real deposit value sits in long-horizon products (CD, IRA), not in
 --     everyday transactional accounts (Checking, Savings), both in balance size and
 --     interest rate paid.
--- B.2 The loan portfolio is high-risk: default/arrears rates near 50-62% per loan type
+-- B.2 The loan portfolio is high-risk: default/arrears rates near 51.1-62.5% per loan type
 --     and only ~26% of principal recovered so far signal underwriting and/or collections
 --     issues, most severe in Auto and Education lending.
--- B.3 Card products are issued but barely adopted -- a ~94% inactivation rate points to
---     a product-onboarding or engagement failure rather than a niche usage pattern.
+-- B.3 About 94% of issued cards are inactive. The snapshot does not distinguish
+--     cards that were never activated from cards that later became inactive.
 -- B.4 High-income segments (Senior, Premium) are also the least engaged (lowest active
 --     rates) -- a retention risk concentrated exactly where customer value is highest.
 -- B.5 KYC completion is weak bank-wide, which is both a compliance exposure and likely
 --     a drag on product usage (incomplete KYC customers may be restricted from full
 --     product access).
--- B.6 Net transaction flow is strongly negative (-$6.3M on completed transactions) --
---     this could reflect genuine customer withdrawal behavior, or a data/categorization
---     gap in how inflows are recorded, and should be validated before use in liquidity
---     planning.
+-- B.6 Completed credits fall $4.11M short of assumed outflows excluding interest.
+--     Confirm transfer and interest directions before interpreting this as net cash flow.
 
 -- ============================================================
 -- SECTION C: FINAL CONCLUSIONS & RECOMMENDATIONS
@@ -92,7 +92,7 @@
 --     re-evaluate Auto loan pricing given its low rate but high default rate.
 -- C.2 Cards: Launch a card-activation campaign (e.g. first-use incentives, reminders)
 --     and review the card issuance/onboarding process to understand why ~94% of
---     issued cards are never activated.
+--     issued cards are currently inactive.
 -- C.3 Retention: Build targeted re-engagement programs for Senior and Premium
 --     customers to protect high-income relationships showing below-average activity.
 -- C.4 KYC / Compliance: Prioritize clearing Pending and Failed KYC cases across all
